@@ -74,7 +74,7 @@ services:
       - hass-network
 
   core-configurator:
-    image: causticlab/hass-configurator-docker:arm
+    image: causticlab/hass-configurator-docker:latest
     container_name: core-configurator
     depends_on:
       - homeassistant
