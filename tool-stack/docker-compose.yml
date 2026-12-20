@@ -78,6 +78,28 @@ services:
     networks:
       - hass-network
 
+  esphome:
+    image: ghcr.io/esphome/esphome:stable
+    container_name: esphome
+    depends_on:
+      - homeassistant
+    profiles:
+      - extra
+      - full
+    environment:
+      - TZ=${TZ}
+      - ESPHOME_DASHBOARD_USE_PING=true
+      - ESPHOME_USERNAME=${ESPHOME_USERNAME}
+      - ESPHOME_PASSWORD=${ESPHOME_PASSWORD}
+    volumes:
+      - ./config/hass_config/esphome:/config
+    restart: unless-stopped
+    networks:
+      - hass-network
+    ports:
+      - 6052:6052
+  #    - 6053:6053
+
 networks:
   hass-network:
     driver: bridge

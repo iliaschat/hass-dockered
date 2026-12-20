@@ -5,6 +5,7 @@ services:
     profiles:
       - port
       - basic
+      - extra
       - full
     restart: always
     volumes:
@@ -37,21 +38,6 @@ services:
       - homeassistant
     networks:
       - default
-
-  certbot-init:
-    container_name: certbot-init
-    image: certbot/certbot
-    profiles:
-      - basic
-      - extra
-      - full
-    entrypoint: /bin/sh
-    command: -c 'test -d /etc/letsencrypt/live/${DUCKDNS_DOMAIN} || certbot certonly -v --standalone -v -d ${DUCKDNS_DOMAIN} -m ${DOMAIN_EMAIL} --force-renewal --agree-tos'
-    ports:
-      - 80:80
-    volumes:
-      # - ./config/letsencrypt:/etc/letsencrypt
-      - cert_volume:/etc/letsencrypt
 
   nginx:
     image: nginx
@@ -102,6 +88,22 @@ services:
       - acme_challenge:/usr/share/nginx/html/.well-known
     restart: unless-stopped
 
+  certbot-init:
+    container_name: certbot-init
+    image: certbot/certbot
+    profiles:
+      - basic
+      - extra
+      - full
+    entrypoint: /bin/sh
+    command: -c 'test -d /etc/letsencrypt/live/${DUCKDNS_DOMAIN} || certbot certonly -v --standalone -v -d ${DUCKDNS_DOMAIN} -m ${DOMAIN_EMAIL} --force-renewal --agree-tos'
+    ports:
+      - 80:80
+    volumes:
+      # - ./config/letsencrypt:/etc/letsencrypt
+      - cert_volume:/etc/letsencrypt
+
+  # installing the DuckDNS integration from HA Marketplace makes this container unecessary
   # duckdns:
   #   container_name: duckdns
   #   image: linuxserver/duckdns
