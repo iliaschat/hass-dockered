@@ -54,7 +54,7 @@ services:
       - 9001:9001
 
   duplicati:
-    image: linuxserver/duplicati
+    image: linuxserver/duplicati:arm64v8-latest
     container_name: duplicati
     profiles:
       - extra

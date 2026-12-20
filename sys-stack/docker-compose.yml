@@ -40,7 +40,7 @@ services:
       - default
 
   nginx:
-    image: nginx
+    image: arm64v8/nginx:1-trixie
     container_name: nginx
     profiles:
       - basic
@@ -69,7 +69,7 @@ services:
     restart: unless-stopped
 
   certbot:
-    image: certbot/certbot
+    image: certbot/certbot:arm64v8-latest
     container_name: certbot
     profiles:
       - basic
@@ -90,7 +90,7 @@ services:
 
   certbot-init:
     container_name: certbot-init
-    image: certbot/certbot
+    image: certbot/certbot:arm64v8-latest
     profiles:
       - basic
       - extra

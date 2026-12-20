@@ -1,6 +1,6 @@
 services:
   core-mariadb:
-    image: mariadb:lts
+    image: arm64v8/mariadb:lts
     container_name: core-mariadb
     profiles:
       - extra
@@ -74,7 +74,7 @@ services:
       - hass-network
 
   core-configurator:
-    image: causticlab/hass-configurator-docker:latest
+    image: causticlab/hass-configurator-docker:arm
     container_name: core-configurator
     depends_on:
       - homeassistant
