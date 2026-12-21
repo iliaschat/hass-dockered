@@ -23,7 +23,7 @@ if [ $# -ge 2 ]; then
 	if [ "$2" = "all" ] || [ "$2" = "sys" ] || [ "$2" = "tool" ] || [ "$2" = "hass" ]; then
 		stack="$2"
 		if [ $# -eq 3 ]; then
-			if [ "$3" = "basic" ] || [ "$3" = "extra" ] || [ "$3" = "full" ]; then
+			if [ "$3" = "basic" ] || [ "$3" = "extra" ] || [ "$3" = "full" ] || [ "$3" = "port" ]; then
 				profile="$3"
 			else
 				echo "Usage: ./$0 $1 [all|sys|tool|hass] [basic|extra|full]"
@@ -55,13 +55,20 @@ profileStr="--profile ${profile}"
 
 # Execute commands
 if [ "${stack}" = "all" ]; then
-	# Run docker compose for all stacks in sequence (hass, tool, sys)
-	docker compose -f hass-stack/docker-compose.yml --env-file .env "${profileStr}" "${opStr}"
-	docker compose -f tool-stack/docker-compose.yml --env-file .env "${profileStr}" "${opStr}"
-	docker compose -f sys-stack/docker-compose.yml --env-file .env "${profileStr}" "${opStr}"
+	if [ "${opStr}" = "down" ]; then
+		# Run docker compose for all stacks in sequence (hass, tool, sys)
+		docker compose -f hass-stack/docker-compose.yml --env-file .env ${profileStr} ${opStr}
+		docker compose -f tool-stack/docker-compose.yml --env-file .env ${profileStr} ${opStr}
+		docker compose -f sys-stack/docker-compose.yml --env-file .env ${profileStr} ${opStr}
+	else
+                docker compose -f sys-stack/docker-compose.yml --env-file .env basic ${opStr}
+                docker compose -f tool-stack/docker-compose.yml --env-file .env ${profileStr} ${opStr}
+                docker compose -f hass-stack/docker-compose.yml --env-file .env ${profileStr} ${opStr}
+                docker compose -f sys-stack/docker-compose.yml --env-file .env ${profileStr} ${opStr}
+	fi
 else
 	# Run docker compose for the specified single stack
-	docker compose -f "${stack}"-stack/docker-compose.yml --env-file .env "${profileStr}" "${opStr}"
+	docker compose -f "${stack}"-stack/docker-compose.yml --env-file .env ${profileStr} ${opStr}
 fi
 
 echo "Operation: ${opStr}"

@@ -1,26 +1,6 @@
 services:
-  caddy:
-    image: caddy:latest
-    container_name: reverse-proxy-caddy
-    profiles:
-      - basic
-      - extra
-      - full
-    volumes:
-      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile
-      - ./config/caddy/data:/data
-      - ./config/caddy/config:/config
-    restart: unless-stopped
-    network_mode: host
-    # Uncomment below to use bridge networking instead of host
-    # networks:
-    #   - hass-network
-    # ports:
-    #   - 80:80
-    #   - 443:443
-
   deconz:
-    image: deconzcommunity/deconz:stable
+    image: deconzcommunity/deconz:latest
     container_name: deconz
     profiles:
       - extra
@@ -31,21 +11,24 @@ services:
       - TZ=${TZ}
       - DECONZ_WEB_PORT=8080
       - DECONZ_WS_PORT=8443
-      - DEBUG_INFO=1
+      - DEBUG_INFO=0
       - DEBUG_APS=0
       - DEBUG_ZCL=0
       - DEBUG_ZDP=0
-      - DEBUG_OTAU=0
+      - DEBUG_OTAU=1
+    #      - DECONZ_VNC_MODE=1
+    #      - DECONZ_VNC_PASSWORD=12345aa
     volumes:
       - ./config/deconz:/opt/deCONZ
     restart: unless-stopped
-    network_mode: host
+    # network_mode: host
     # Uncomment below to use bridge networking instead of host
-    # networks:
-    #   - hass-network
-    # ports:
-    #   - 8080:80
-    #   - 8443:443
+    networks:
+      - hass-network
+    ports:
+      - 8080:8080
+      - 8443:8443
+  #      - 5900:5900
 
   mosquitto:
     image: eclipse-mosquitto
@@ -61,13 +44,13 @@ services:
       - ./config/mosquitto/data:/mosquitto/data
       - ./config/mosquitto/log:/mosquitto/log
     restart: unless-stopped
-    network_mode: host
+    # network_mode: host
     # Uncomment below to use bridge networking instead of host
-    # networks:
-    #   - hass-network
-    # ports:
-    #   - 1883:1883
-    #   - 9001:9001
+    networks:
+      - hass-network
+    ports:
+      - 1883:1883
+      - 9001:9001
 
   duplicati:
     image: linuxserver/duplicati
@@ -87,12 +70,34 @@ services:
       - ../hass-stack/config/hass_config:/sources/hass_config
       - ../hass-stack/config/mariadb/backup:/sources/mariadb_backup
     restart: unless-stopped
-    network_mode: host
+    # network_mode: host
     # Uncomment below to use bridge networking instead of host
-    # ports:
-    #   - 8200:8200
-    # networks:
-    #   - hass-network
+    ports:
+      - 8200:8200
+    networks:
+      - hass-network
+
+  esphome:
+    image: ghcr.io/esphome/esphome:stable
+    container_name: esphome
+    depends_on:
+      - homeassistant
+    profiles:
+      - extra
+      - full
+    environment:
+      - TZ=${TZ}
+      - ESPHOME_DASHBOARD_USE_PING=true
+      - ESPHOME_USERNAME=${ESPHOME_USERNAME}
+      - ESPHOME_PASSWORD=${ESPHOME_PASSWORD}
+    volumes:
+      - ./config/hass_config/esphome:/config
+    restart: unless-stopped
+    networks:
+      - hass-network
+    ports:
+      - 6052:6052
+  #    - 6053:6053
 
 networks:
   hass-network:

@@ -3,6 +3,9 @@ services:
     container_name: portainer
     image: portainer/portainer-ce:lts
     profiles:
+      - port
+      - basic
+      - extra
       - full
     restart: always
     volumes:
@@ -10,24 +13,50 @@ services:
       - portainer_data:/data
     ports:
       - 9443:9443
-      # - 8000:8000  # Uncomment if you intend to use Edge Agents
+      - 8000:8000 # Uncomment if you intend to use Edge Agents
+    networks:
+      - default
 
-  duckdns:
-    image: linuxserver/duckdns
-    container_name: duckdns
+  caddy:
+    image: caddy:latest
+    container_name: reverse-proxy-caddy
     profiles:
       - basic
       - extra
       - full
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-      - SUBDOMAINS=${DUCKDNS_SUBDOMAINS}
-      - TOKEN=${DUCKDNS_TOKEN}
     volumes:
-      - ./config/duckdns:/config
+      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ./config/caddy/data:/data
+      - ./config/caddy/config:/config
     restart: unless-stopped
+    network_mode: host
+    # Uncomment below to use bridge networking instead of host
+    # networks:
+    #   - hass-network
+    # ports:
+    #   - 80:80
+    #   - 443:443
+
+  watchtower:
+    image: nickfedor/watchtower
+    container_name: watchtower
+    profiles:
+      - extra
+      - full
+    restart: "no"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TZ=Europe/Amsterdam
+      - WATCHTOWER_CLEANUP=true
+      #      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      #      - WATCHTOWER_POLL_INTERVAL=3600
+      - WATCHTOWER_RUN_ONCE=true
+    # List the specific containers to update below
+    command:
+      - homeassistant
+    networks:
+      - default
 
   openvpn-as:
     container_name: openvpn-as
@@ -45,8 +74,9 @@ services:
       - NET_ADMIN
     ports:
       - 943:943
-      # - 443:443  # Uncomment if not using Caddy or another reverse proxy on host
+      - 4443:443
       - 1194:1194/udp
+    network_mode: host
 
 volumes:
   portainer_data:

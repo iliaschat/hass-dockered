@@ -74,10 +74,10 @@ PGID=1000
 TZ=America/New_York
 DUCKDNS_SUBDOMAINS=yourdomain
 DUCKDNS_TOKEN=your_token
-
-# Tool Stack
 DOMAIN_EMAIL=your_email@example.com
 DUCKDNS_DOMAIN=yourdomain.duckdns.org
+
+# Tool Stack
 DUPLICATI_ENCRYPTION_KEY=your_encryption_key
 DUPLICATI_WEBSERVICE_PASSWORD=your_password
 
