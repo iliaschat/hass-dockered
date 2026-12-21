@@ -3,6 +3,7 @@ services:
     container_name: portainer
     image: portainer/portainer-ce:lts
     profiles:
+      - port
       - basic
       - extra
       - full
@@ -13,6 +14,28 @@ services:
     ports:
       - 9443:9443
       # - 8000:8000  # Uncomment if you intend to use Edge Agents
+
+  watchtower:
+    image: nickfedor/watchtower
+    container_name: watchtower
+    profiles:
+      - extra
+      - full
+#    restart: unless-stopped
+    restart: "no"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TZ=Europe/Amsterdam
+      - WATCHTOWER_CLEANUP=true
+#      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+#      - WATCHTOWER_POLL_INTERVAL=3600
+      - WATCHTOWER_RUN_ONCE=true
+    # List the specific containers to update below
+    command:
+      - homeassistant
+    networks:
+      - default
 
   openvpn-as:
     container_name: openvpn-as
@@ -32,9 +55,7 @@ services:
       - 943:943
       - 4443:443
       - 1194:1194/udp
-    networks:
-      - portainer_network
-      - hass-network
+    network_mode: host
 
 volumes:
   portainer_data:
